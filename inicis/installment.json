@@ -4,7 +4,7 @@
     {
       "title": "2026년 12월 카드사 무이자 할부 혜택 안내",
       "start": "2026-12-01",
-      "end": "2026-12-31",
+      "end": "2026-12-06",
       "cards": [
         {
           "code": "hd",
@@ -75,6 +75,302 @@
           "name": "하나카드",
           "from": 2,
           "to": 5,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "jb",
+          "name": "전북카드",
+          "from": 2,
+          "to": 3,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "kj",
+          "name": "광주카드",
+          "from": 2,
+          "to": 4,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        }
+      ],
+      "partial": [
+        {
+          "code": "ss",
+          "name": "삼성카드",
+          "plans": [
+            {
+              "from": 7,
+              "to": 7,
+              "burden": "1~3회차"
+            },
+            {
+              "from": 11,
+              "to": 11,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 23,
+              "to": 23,
+              "burden": "1~10회차"
+            }
+          ]
+        },
+        {
+          "code": "hd",
+          "name": "현대카드",
+          "plans": [
+            {
+              "from": 8,
+              "to": 8,
+              "burden": "1~4회차"
+            },
+            {
+              "from": 10,
+              "to": 10,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 12,
+              "to": 12,
+              "burden": "1~6회차"
+            }
+          ]
+        },
+        {
+          "code": "sh",
+          "name": "신한카드",
+          "plans": [
+            {
+              "from": 7,
+              "to": 7,
+              "burden": "1~3회차"
+            },
+            {
+              "from": 9,
+              "to": 9,
+              "burden": "1~4회차"
+            },
+            {
+              "from": 11,
+              "to": 11,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 23,
+              "to": 23,
+              "burden": "1~10회차"
+            }
+          ]
+        },
+        {
+          "code": "kb",
+          "name": "국민카드",
+          "plans": [
+            {
+              "from": 6,
+              "to": 6,
+              "burden": "1~3회차"
+            },
+            {
+              "from": 10,
+              "to": 10,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 12,
+              "to": 12,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 18,
+              "to": 18,
+              "burden": "1~7회차"
+            }
+          ]
+        },
+        {
+          "code": "hn",
+          "name": "하나카드",
+          "plans": [
+            {
+              "from": 6,
+              "to": 6,
+              "burden": "1~3회차"
+            },
+            {
+              "from": 10,
+              "to": 10,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 12,
+              "to": 12,
+              "burden": "1~6회차"
+            },
+            {
+              "from": 18,
+              "to": 18,
+              "burden": "1~8회차"
+            }
+          ]
+        },
+        {
+          "code": "bc",
+          "name": "비씨카드",
+          "plans": [
+            {
+              "from": 6,
+              "to": 6,
+              "burden": "1~3회차"
+            },
+            {
+              "from": 10,
+              "to": 10,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 12,
+              "to": 12,
+              "burden": "1~6회차"
+            }
+          ]
+        },
+        {
+          "code": "wr",
+          "name": "우리카드",
+          "plans": [
+            {
+              "from": 10,
+              "to": 10,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 12,
+              "to": 12,
+              "burden": "1~6회차"
+            }
+          ]
+        },
+        {
+          "code": "nh",
+          "name": "농협카드",
+          "plans": [
+            {
+              "from": 7,
+              "to": 10,
+              "burden": "1~3회차"
+            },
+            {
+              "from": 12,
+              "to": 12,
+              "burden": "1~4회차"
+            },
+            {
+              "from": 18,
+              "to": 18,
+              "burden": "1~5회차"
+            },
+            {
+              "from": 24,
+              "to": 24,
+              "burden": "1~6회차"
+            }
+          ]
+        },
+        {
+          "code": "jb",
+          "name": "전북카드",
+          "plans": [
+            {
+              "from": 4,
+              "to": 9,
+              "burden": "1회차"
+            },
+            {
+              "from": 10,
+              "to": 12,
+              "burden": "1~2회차"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2026년 12월 카드사 무이자 할부 혜택 안내",
+      "start": "2026-12-07",
+      "end": "2026-12-31",
+      "cards": [
+        {
+          "code": "hd",
+          "name": "현대카드",
+          "from": 2,
+          "to": 3,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "lt",
+          "name": "롯데카드",
+          "from": 2,
+          "to": 3,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "kb",
+          "name": "국민카드",
+          "from": 2,
+          "to": 3,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "sh",
+          "name": "신한카드",
+          "from": 2,
+          "to": 3,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "ss",
+          "name": "삼성카드",
+          "from": 2,
+          "to": 3,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "bc",
+          "name": "비씨카드",
+          "from": 2,
+          "to": 4,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "wr",
+          "name": "우리카드",
+          "from": 2,
+          "to": 4,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "nh",
+          "name": "농협카드",
+          "from": 2,
+          "to": 6,
+          "minAmount": 50000,
+          "note": "PG업종만 제공"
+        },
+        {
+          "code": "hn",
+          "name": "하나카드",
+          "from": 2,
+          "to": 4,
           "minAmount": 50000,
           "note": "PG업종만 제공"
         },
