@@ -1,0 +1,55 @@
+# Meta(페이스북·인스타그램) 커머스 카탈로그 피드 → meta/catalog.csv 동기화
+# 커머스 관리자 데이터 소스에 등록할 피드 URL: https://bapartment.github.io/assets/meta/catalog.csv
+# 원본은 아임웹 sophilo.co/feed/facebook.cm — 숨김·테스트 상품을 거르고 설명·카테고리를 정리한다 (scripts/meta-catalog.mjs)
+# 추출에 실패하면 피드를 갱신하지 않고 실행이 실패한다 → GitHub 실패 알림 메일로 확인.
+name: meta-catalog
+
+on:
+  schedule:
+    # 매일 00:40, 12:40 (KST) — naver-ep(00:20·12:20)와 push가 겹치지 않게 20분 뒤
+    - cron: '40 15,3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: meta-catalog
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 카탈로그 피드 생성
+        run: node scripts/meta-catalog.mjs meta/catalog.csv
+
+      - name: 바뀌었으면 커밋
+        id: commit
+        run: |
+          if git diff --quiet -- meta/catalog.csv && git ls-files --error-unmatch meta/catalog.csv >/dev/null 2>&1; then
+            echo "변경 없음"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add meta/catalog.csv
+          git commit -m "meta: 카탈로그 피드 갱신"
+          git pull --rebase
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # 봇 토큰으로 push하면 Pages 빌드가 자동으로 안 도는 경우가 있어 직접 요청한다
+      - name: Pages 빌드 요청
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages 빌드 요청 실패 — Pages 설정이 Actions 배포 방식이면 무시해도 됨"
