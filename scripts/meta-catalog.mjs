@@ -32,14 +32,6 @@ const GOOGLE_CATEGORY = {
   Pendants: '192', // Apparel & Accessories > Jewelry > Charms & Pendants
 }
 
-// Meta 노출용 상품명 (상품번호 → 이름). 없으면 아임웹 상품명 + SEO <title> 앞부분으로 만든다
-const TITLES = {
-  105: 'Keepsake Necklace 킵세이크 네크리스 | 14K 골드 이니셜 목걸이',
-  104: 'Keepsake Bracelet 킵세이크 브레이슬릿 | 14K 골드 이니셜 팔찌',
-  103: 'Keepsake Letter Pendant 킵세이크 레터 펜던트 | 14K 골드 이니셜 펜던트',
-  102: 'Keepsake Stone Pendant 킵세이크 스톤 펜던트 | 14K 골드 펜던트',
-}
-
 // Meta 노출용 상품 설명 (상품번호 → 문안). 아임웹 상세 설명 원문을 옮겨 정리한 것이라
 // 소재·치수·스톤·배송 조건이 바뀌면 여기도 같이 고친다. 없는 상품은 원문에서 자동 추출한다
 const STONES =
@@ -202,13 +194,10 @@ function readDetail(html) {
   const collection = mids.find((n) => /collection/i.test(n)) ?? ''
   const category = mids.find((n) => n !== 'All' && n !== collection) ?? ''
 
-  const pageTitle = oneLine(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1])
-  const seoTitle = pageTitle.split('|').slice(0, -1).map((s) => s.trim()).filter(Boolean).join(' ')
   const images = (product.image ?? []).map((u) => u.trim()).filter((u) => /^https:\/\//.test(u))
   return {
     category,
     collection,
-    seoTitle,
     images,
     price: Math.round(Number(product.offers?.price)),
   }
@@ -261,7 +250,8 @@ for (const item of items) {
   rows.push({
     id: item.id,
     item_group_id: idx,
-    title: (TITLES[idx] ?? [oneLine(item.title), d.seoTitle].filter(Boolean).join(' | ')).slice(0, 150),
+    // 상품명은 아임웹 상품명 그대로 (영문, 예: Keepsake Letter Pendant)
+    title: oneLine(item.title).slice(0, 150),
     description: (DESCRIPTIONS[idx] ?? autoDescription(item.description)).slice(0, 5000),
     availability: ['in stock', 'out of stock', 'preorder', 'available for order'].includes(item.availability)
       ? item.availability
