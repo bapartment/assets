@@ -22,9 +22,9 @@ const COLUMNS = [
   'review_count', 'satisfylevel', 'shipping',
 ]
 // 네이버 노출용 상품명을 직접 정하는 상품 (상품번호 → 상품명). 없으면 SEO <title>로 자동 생성
-// - 102: SEO 제목의 "원석·랩그로운 다이아"가 옵션을 포괄하는 표현이라 네이버 상품명 규칙에 걸릴 수 있어 줄임
+// - 102: 2026-12-17 '랩다이아 천연석'을 넣어 변경. 옵션을 포괄하는 표현이라 네이버 상품명 규칙에 걸리면 '…14K 골드 펜던트'로 되돌린다
 const TITLE_OVERRIDES = {
-  102: '소필로 킵세이크 스톤 펜던트 14K 골드 펜던트',
+  102: '소필로 킵세이크 스톤 펜던트 14K 골드 랩다이아 천연석 펜던트',
 }
 
 const REQUIRED = ['id', 'title', 'price_pc', 'link', 'image_link', 'category_name1', 'shipping']
