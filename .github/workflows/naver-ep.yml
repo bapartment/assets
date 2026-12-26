@@ -28,6 +28,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: 이미지 처리 라이브러리 설치
+        run: npm install --no-save --no-package-lock sharp@0.33
+
       - name: EP 생성
         run: node scripts/naver-ep.mjs naver/ep.txt
 
@@ -41,7 +44,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add naver/ep.txt
+          git add naver/ep.txt naver/img
           git commit -m "naver: 상품 EP 갱신"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"

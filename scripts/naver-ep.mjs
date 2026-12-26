@@ -2,16 +2,22 @@
 // - 상품 목록은 sophilo.co/sitemap.xml의 shop_view 주소에서, 상품 정보는 각 상세 페이지의
 //   schema.org Product·BreadcrumbList(JSON-LD)와 아임웹 initDetail 데이터에서 읽는다.
 // - 카테고리에 속하지 않은 상품(숨김·테스트)과 품절 상품은 EP에서 뺀다.
+// - 대표 이미지는 원본(og:image)을 가운데 기준 정방형으로 잘라 naver/img/에 저장하고 그 주소를 쓴다.
+//   아임웹 /thumbnail/ 이미지는 세로 사진의 위쪽만 남긴 정방형이라 제품이 아래로 쏠리거나 잘린다.
 // - 필수 컬럼이 하나라도 비거나 상품이 0개면 파일을 쓰지 않고 실패(exit 1)한다
 //   → 기존 EP가 그대로 남고, GitHub 실패 알림 메일로 확인한다.
 //
-// 사용: node scripts/naver-ep.mjs [출력경로]
+// 사용: npm install --no-save sharp && node scripts/naver-ep.mjs [출력경로]
 // 가이드: 네이버 가격비교 상품정보연동 포맷 제작 가이드 (EP 3.0)
 import fs from 'node:fs'
 import path from 'node:path'
+import sharp from 'sharp'
 
 const SITE = 'https://sophilo.co'
 const OUT = process.argv[2] || 'naver/ep.txt'
+const IMG_DIR = path.join(path.dirname(OUT), 'img')
+const IMG_BASE = 'https://bapartment.github.io/assets/naver/img'
+const IMG_SIZE = 1000
 const BRAND = '소필로'
 const UA = 'Mozilla/5.0 (compatible; sophilo-naver-ep/1.0)'
 
@@ -46,6 +52,33 @@ async function fetchText(url) {
       await new Promise((r) => setTimeout(r, 3000))
     }
   }
+}
+
+// 상세 페이지의 원본 대표 이미지를 가운데 기준 정방형 JPG로 저장하고 공개 주소를 돌려준다.
+// 파일명에 원본 파일명을 넣어, 아임웹에서 사진을 바꾸면 주소도 바뀌고 안 바뀌면 다시 만들지 않는다
+async function squareImage(idx, html) {
+  const src = /<meta[^>]*property=["']og:image["'][^>]*content=["']([^"'?]+)/.exec(html)?.[1]
+  const name = /\/upload\/[^/]+\/(\w+)\.(?:jpe?g|png|webp)$/i.exec(src ?? '')?.[1]
+  if (!name) fail(`${idx} 원본 대표 이미지(og:image)를 찾지 못함`)
+  const file = `${idx}-${name}.jpg`
+  const out = path.join(IMG_DIR, file)
+  if (!fs.existsSync(out)) {
+    try {
+      const res = await fetch(`${src}?w=1920`, { headers: { 'User-Agent': UA } })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const jpg = await sharp(Buffer.from(await res.arrayBuffer()))
+        .rotate()
+        .resize(IMG_SIZE, IMG_SIZE, { fit: 'cover', position: 'centre' })
+        .flatten({ background: '#fff' })
+        .jpeg({ quality: 88 })
+        .toBuffer()
+      fs.mkdirSync(IMG_DIR, { recursive: true })
+      fs.writeFileSync(out, jpg)
+    } catch (e) {
+      fail(`${idx} 대표 이미지 생성 실패: ${e.message}`)
+    }
+  }
+  return `${IMG_BASE}/${file}`
 }
 
 // HTML 엔티티·태그를 걷어내고 EP에 금지된 탭·줄바꿈 등 제어문자를 공백 하나로 정리
@@ -149,11 +182,13 @@ if (!ids.length) fail('sitemap.xml에서 상품을 찾지 못함')
 
 const rows = []
 for (const idx of ids) {
-  const { row, skip } = toRow(idx, await fetchText(`${SITE}/shop_view/?idx=${idx}`))
+  const html = await fetchText(`${SITE}/shop_view/?idx=${idx}`)
+  const { row, skip } = toRow(idx, html)
   if (skip) {
     console.log(`- ${idx} 제외: ${skip}`)
     continue
   }
+  if (row.image_link) row.image_link = await squareImage(idx, html)
   const missing = REQUIRED.filter((c) => !row[c])
   if (missing.length) fail(`${idx} 필수 컬럼 누락: ${missing.join(', ')}`)
   console.log(`✔ ${idx} ${row.title} ${row.price_pc}원`)
