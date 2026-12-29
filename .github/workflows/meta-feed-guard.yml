@@ -33,3 +33,11 @@ jobs:
           META_CATALOG_ID: ${{ secrets.META_CATALOG_ID }}
           META_FEED_ID: ${{ secrets.META_FEED_ID }}
         run: node scripts/meta-feed-guard.mjs
+
+      # 직접 실행할 때만: 데이터 소스별 상태를 로그에 출력한다 (조회 전용)
+      - name: 데이터 소스 진단
+        if: always() && github.event_name == 'workflow_dispatch'
+        env:
+          META_CATALOG_TOKEN: ${{ secrets.META_CATALOG_TOKEN }}
+          META_CATALOG_ID: ${{ secrets.META_CATALOG_ID }}
+        run: node scripts/meta-feed-inspect.mjs
