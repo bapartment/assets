@@ -1,6 +1,6 @@
 # Meta 카탈로그 데이터 소스 주소가 아임웹 기본 피드로 돌아가면 우리 피드로 자동 복구한다 (scripts/meta-feed-guard.mjs)
 # 필요한 시크릿: META_CATALOG_TOKEN, META_CATALOG_ID (데이터 소스가 여러 개면 META_FEED_ID도). 없으면 건너뛴다.
-# 복구한 실행에는 경고와 요약이 남고, 실패하면 GitHub 알림 메일이 온다.
+# 복구할 때마다 이슈 "메타 피드 주소 복구 기록"에 댓글로 남긴다. 실패하면 GitHub 알림 메일이 온다.
 name: meta-feed-guard
 
 on:
@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: read
+  issues: write
+  actions: read
 
 concurrency:
   group: meta-feed-guard
@@ -28,11 +30,36 @@ jobs:
           node-version: 20
 
       - name: 피드 주소 확인·복구
+        id: guard
         env:
           META_CATALOG_TOKEN: ${{ secrets.META_CATALOG_TOKEN }}
           META_CATALOG_ID: ${{ secrets.META_CATALOG_ID }}
           META_FEED_ID: ${{ secrets.META_FEED_ID }}
         run: node scripts/meta-feed-guard.mjs
+
+      # 주소가 바뀐 시점은 직전 확인과 이번 확인 사이다
+      - name: 복구 기록 남기기
+        if: always() && steps.guard.outputs.restored == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BEFORE: ${{ steps.guard.outputs.before }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="메타 피드 주소 복구 기록"
+          kst() { TZ=Asia/Seoul date -d "$1" '+%Y-%m-%d %H:%M'; }
+          last=$(gh run list --workflow meta-feed-guard.yml --status success --limit 1 --json updatedAt -q '.[0].updatedAt // empty')
+          issue=$(gh issue list --state all --limit 200 --json number,title -q "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -z "$issue" ]; then
+            issue=$(gh issue create --title "$title" --body "메타 카탈로그의 피드 주소가 바뀌어 자동으로 되돌릴 때마다 여기에 댓글이 달립니다." | grep -oE '[0-9]+$')
+          fi
+          {
+            echo "**$(kst now) 복구함** (한국 시간)"
+            echo
+            echo "- 바뀌어 있던 주소: \`$BEFORE\`"
+            echo "- 직전 정상 확인: ${last:+$(kst "$last")}"
+            echo "- [실행 기록]($RUN_URL)"
+          } | gh issue comment "$issue" --body-file -
 
       # 직접 실행할 때만: 데이터 소스별 상태를 로그에 출력한다 (조회 전용)
       - name: 데이터 소스 진단

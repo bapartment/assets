@@ -91,6 +91,8 @@ async function main() {
 
     const after = await graph(`${feed.id}?fields=schedule,update_schedule`)
     if (!isOurs(after)) fail(`주소를 바꿨지만 반영되지 않음: ${currentUrls(after)}`)
+    // 워크플로의 다음 단계가 이 값을 보고 이슈에 기록한다. 가져오기가 실패해도 주소를 되돌린 사실은 남긴다
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `restored=true\nbefore=${before}\n`)
     await graph(`${feed.id}/uploads`, { url: FEED_URL })
     console.log('::warning::Meta 카탈로그 주소가 바뀌어 있어 우리 피드로 되돌림')
     report(`↺ ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 복구함: ${before} → ${FEED_URL}`)
