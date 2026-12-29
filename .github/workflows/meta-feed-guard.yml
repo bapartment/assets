@@ -1,0 +1,35 @@
+# Meta 카탈로그 데이터 소스 주소가 아임웹 기본 피드로 돌아가면 우리 피드로 자동 복구한다 (scripts/meta-feed-guard.mjs)
+# 필요한 시크릿: META_CATALOG_TOKEN, META_CATALOG_ID (데이터 소스가 여러 개면 META_FEED_ID도). 없으면 건너뛴다.
+# 복구한 실행에는 경고와 요약이 남고, 실패하면 GitHub 알림 메일이 온다.
+name: meta-feed-guard
+
+on:
+  schedule:
+    # 3시간마다. 아임웹 업데이트(04:15 KST로 확인됨) 뒤인 04:50 KST가 포함된다. GitHub 사정으로 몇 시간 늦을 수 있다
+    - cron: '50 1-22/3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meta-feed-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 피드 주소 확인·복구
+        env:
+          META_CATALOG_TOKEN: ${{ secrets.META_CATALOG_TOKEN }}
+          META_CATALOG_ID: ${{ secrets.META_CATALOG_ID }}
+          META_FEED_ID: ${{ secrets.META_FEED_ID }}
+        run: node scripts/meta-feed-guard.mjs

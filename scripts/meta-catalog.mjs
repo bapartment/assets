@@ -34,45 +34,69 @@ const GOOGLE_CATEGORY = {
 
 // Meta 노출용 상품 설명 (상품번호 → 문안). 아임웹 상세 설명 원문을 옮겨 정리한 것이라
 // 소재·치수·스톤·배송 조건이 바뀌면 여기도 같이 고친다. 없는 상품은 원문에서 자동 추출한다
-const STONES =
-  '· 스톤: 랩그로운 다이아몬드 VVS1 (라운드 0.2ct · 프린세스 0.18ct, 감정서 동봉), 천연 그린 사파이어 · 그린 투어말린 · 블루 사파이어'
-const COMMON_TAIL = '· 제품 보증서 포함, 구매 후 1년 제조 결함 무상 수선\n· 전 제품 무료 배송'
+// 메타는 굵은 글씨·태그를 못 써서 [소제목]과 빈 줄로만 구분한다
+const METAL = ['소재', '14K 솔리드 골드', '옐로 골드 · 샴페인 골드']
+const STONES = [
+  '스톤',
+  '랩그로운 다이아몬드 VVS1 (감정서 동봉)',
+  '- 라운드 0.2ct',
+  '- 프린세스 0.18ct',
+  '천연석',
+  '- 그린 사파이어 · 그린 투어말린 · 블루 사파이어',
+]
+const PENDANT_ONLY = ['구성', '펜던트 단품 (체인 미포함)']
+const SERVICE = ['보증 및 배송', '제품 보증서 포함', '구매 후 1년 제조 결함 무상 수선', '전 제품 무료 배송']
+// 설명 끝 여백. 끝의 빈 줄은 수집할 때 잘릴 수 있어 눈에 안 보이는 글자(U+2800)를 한 줄씩 둔다
+const TAIL_SPACE = '\n\u2800\n\u2800'
+
+// 소개 문단들과 [소제목, ...줄] 묶음들을 설명 한 덩어리로 만든다
+const describe = (intro, ...sections) =>
+  [...intro, ...sections.map(([title, ...lines]) => [`[${title}]`, ...lines].join('\n'))].join('\n\n')
+
 const DESCRIPTIONS = {
-  105: [
-    '14K 솔리드 골드 커스텀 이니셜 목걸이. 알파벳 레터 펜던트와 스톤 펜던트를 골라 조합해 나만의 의미를 담는 소필로 킵세이크 컬렉션 네크리스입니다.',
-    '',
-    '· 소재: 14K 솔리드 골드 (옐로 골드 / 샴페인 골드)',
-    '· 체인: 링크 체인 또는 박스 체인, 길이 45cm (40cm · 42cm 위치에 조절 고리)',
-    '· 기본 구성: 체인 + 레터 펜던트 1개, 스톤 펜던트는 선택 추가 (옵션에 따라 가격이 달라집니다)',
+  105: describe(
+    [
+      '14K 솔리드 골드 커스텀 이니셜 목걸이.',
+      '알파벳 레터 펜던트와 스톤 펜던트를 골라 조합해 나만의 의미를 담는 소필로 킵세이크 컬렉션 네크리스입니다.',
+    ],
+    METAL,
+    ['체인', '링크 체인 또는 박스 체인', '길이 45cm (40cm · 42cm 위치에 조절 고리)'],
+    ['기본 구성', '체인 + 레터 펜던트 1개', '스톤 펜던트는 선택 추가', '옵션에 따라 가격이 달라집니다'],
     STONES,
-    COMMON_TAIL,
-  ].join('\n'),
-  104: [
-    '14K 솔리드 골드 커스텀 이니셜 팔찌. 알파벳 레터 펜던트와 스톤 펜던트를 골라 조합해 나만의 의미를 담는 소필로 킵세이크 컬렉션 브레이슬릿입니다.',
-    '',
-    '· 소재: 14K 솔리드 골드 (옐로 골드 / 샴페인 골드)',
-    '· 체인: 링크 체인 또는 박스 체인, 길이 17cm (16cm 위치에 조절 고리)',
-    '· 기본 구성: 체인 + 레터 펜던트 1개, 스톤 펜던트는 선택 추가 (옵션에 따라 가격이 달라집니다)',
+    SERVICE,
+  ),
+  104: describe(
+    [
+      '14K 솔리드 골드 커스텀 이니셜 팔찌.',
+      '알파벳 레터 펜던트와 스톤 펜던트를 골라 조합해 나만의 의미를 담는 소필로 킵세이크 컬렉션 브레이슬릿입니다.',
+    ],
+    METAL,
+    ['체인', '링크 체인 또는 박스 체인', '길이 17cm (16cm 위치에 조절 고리)'],
+    ['기본 구성', '체인 + 레터 펜던트 1개', '스톤 펜던트는 선택 추가', '옵션에 따라 가격이 달라집니다'],
     STONES,
-    COMMON_TAIL,
-  ].join('\n'),
-  103: [
-    '14K 솔리드 골드 알파벳 이니셜 펜던트. 나의 이니셜, 소중한 사람의 이름 첫 글자를 골라 킵세이크 네크리스·브레이슬릿이나 가지고 있는 체인에 더하는 단품 펜던트입니다.',
-    '',
-    '· 소재: 14K 솔리드 골드 (옐로 골드 / 샴페인 골드)',
-    '· 크기: 약 6×10mm, 고리 내경 약 3.5mm, 개당 약 0.24g (알파벳에 따라 다름)',
-    '· 펜던트 단품이며 체인은 포함되지 않습니다',
-    COMMON_TAIL,
-  ].join('\n'),
-  102: [
-    '14K 솔리드 골드 스톤 펜던트. 컷과 컬러가 다른 랩그로운 다이아몬드와 천연석 중에서 골라 킵세이크 네크리스·브레이슬릿이나 가지고 있는 체인에 더하는 단품 펜던트입니다.',
-    '',
-    '· 소재: 14K 솔리드 골드 (옐로 골드 / 샴페인 골드)',
+    SERVICE,
+  ),
+  103: describe(
+    [
+      '14K 솔리드 골드 알파벳 이니셜 펜던트.',
+      '나의 이니셜, 소중한 사람의 이름 첫 글자를 골라 킵세이크 네크리스·브레이슬릿이나 가지고 있는 체인에 더하는 단품 펜던트입니다.',
+    ],
+    METAL,
+    ['크기', '약 6×10mm, 고리 내경 약 3.5mm', '개당 약 0.24g (알파벳에 따라 다름)'],
+    PENDANT_ONLY,
+    SERVICE,
+  ),
+  102: describe(
+    [
+      '14K 솔리드 골드 스톤 펜던트.',
+      '컷과 컬러가 다른 랩그로운 다이아몬드와 천연석 중에서 골라 킵세이크 네크리스·브레이슬릿이나 가지고 있는 체인에 더하는 단품 펜던트입니다.',
+    ],
+    METAL,
     STONES,
-    '· 고리 내경 약 3.5mm, 금 중량 개당 약 0.18g (스톤 제외)',
-    '· 펜던트 단품이며 체인은 포함되지 않습니다',
-    COMMON_TAIL,
-  ].join('\n'),
+    ['크기', '고리 내경 약 3.5mm', '금 중량 개당 약 0.18g (스톤 제외)'],
+    PENDANT_ONLY,
+    SERVICE,
+  ),
 }
 
 const fail = (msg) => {
@@ -180,6 +204,14 @@ function readJsonLd(html) {
   return out
 }
 
+// 상세 페이지 갤러리의 원본 사진 주소. JSON-LD의 사진은 아임웹이 600×600으로 잘라 둔 썸네일이라 쓰지 않는다.
+// 압축 주소(cdn-optimized)는 WebP로 나올 수 있어 원본 JPG 주소로 바꾼다
+function readGallery(html) {
+  return [...html.matchAll(/<img class="xzoom-gallery" src="([^"?]+)/g)].map((m) =>
+    m[1].replace('://cdn-optimized.imweb.me/', '://cdn.imweb.me/'),
+  )
+}
+
 // 상세 페이지에서 카탈로그에 넣을지와 카테고리·추가 이미지·SEO 제목을 읽는다. 뺄 상품이면 skip 사유를 돌려준다
 function readDetail(html) {
   const ld = readJsonLd(html)
@@ -194,7 +226,8 @@ function readDetail(html) {
   const collection = mids.find((n) => /collection/i.test(n)) ?? ''
   const category = mids.find((n) => n !== 'All' && n !== collection) ?? ''
 
-  const images = (product.image ?? []).map((u) => u.trim()).filter((u) => /^https:\/\//.test(u))
+  const images = readGallery(html)
+  if (!images.length) fail(`${oneLine(product.name)} 상세 페이지 갤러리에서 사진을 찾지 못함 (아임웹 마크업 변경 의심)`)
   return {
     category,
     collection,
@@ -252,7 +285,7 @@ for (const item of items) {
     item_group_id: idx,
     // 상품명은 아임웹 상품명 그대로 (영문, 예: Keepsake Letter Pendant)
     title: oneLine(item.title).slice(0, 150),
-    description: (DESCRIPTIONS[idx] ?? autoDescription(item.description)).slice(0, 5000),
+    description: `${(DESCRIPTIONS[idx] ?? autoDescription(item.description)).slice(0, 4900)}${TAIL_SPACE}`,
     availability: ['in stock', 'out of stock', 'preorder', 'available for order'].includes(item.availability)
       ? item.availability
       : 'out of stock',
