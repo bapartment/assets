@@ -18,12 +18,15 @@
 .sp-cart-addon :is(.sp-ca-foot,.sp-ca-goal) button::after,.sp-ca-more::after,.sp-ca-add::after{content:"";position:absolute;inset:-5px -6px}
 .sp-cart-addon .sp-ca-foot button::after{inset:-14px -6px -16px}
 .sp-ca-more::after{inset:-10px -10px -8px}
-.sp-ca-head{display:flex;justify-content:space-between;align-items:center}
+.sp-ca-head{margin-top:-4px;display:flex;justify-content:space-between;align-items:center}
 .sp-ca-goal{display:flex;gap:24px}
+.sp-ca-goal,.sp-ca-go{margin-bottom:-10px}
 .sp-ca-chains{margin-top:6px}
 .sp-ca-chains small{margin-left:auto;font-size:9.5px;line-height:1;color:${x.textMuted}}
 .sp-cart-addon .sp-ca-add,.sp-ca-goal button{position:relative;flex:none;padding:10px 0;border:0;background:none;line-height:1.42857;white-space:nowrap;text-decoration:underline}
-.sp-cart-addon .sp-ca-chains button{display:flex;align-items:center;width:100%;padding:11px 0;border:0;background:none;line-height:1.42857;color:${x.textMuted}}
+.sp-cart-addon .sp-ca-chains button{position:relative;display:flex;align-items:center;width:100%;padding:6px 0;border:0;background:none;line-height:1.42857;color:${x.textMuted}}
+.sp-ca-chains button::after{content:"";position:absolute;inset:-8px 0 0}
+.sp-ca-chains button+button::after{inset:0 0 -8px}
 .sp-ca-chains button::before{content:"";box-sizing:border-box;width:12px;height:12px;margin-right:8px;padding:2px;border:1px solid ${x.text}66;border-radius:50%}
 .sp-cart-addon .sp-ca-chains [aria-pressed=true],.sp-ca-chains [aria-pressed=true] small{color:${x.text}}
 .sp-ca-chains [aria-pressed=true]::before{border-color:${x.text};background:${x.text} content-box}
