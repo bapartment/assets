@@ -28,9 +28,21 @@ const COLUMNS = [
   'review_count', 'satisfylevel', 'shipping',
 ]
 // 네이버 노출용 상품명을 직접 정하는 상품 (상품번호 → 상품명). 없으면 SEO <title>로 자동 생성
-// - 102: 2026-12-17 '랩다이아 천연석'을 넣어 변경. 옵션을 포괄하는 표현이라 네이버 상품명 규칙에 걸리면 '…14K 골드 펜던트'로 되돌린다
+// - 2026-12-29: 검색어(알파벳·이니셜 팔찌/목걸이·랩그로운 다이아몬드)를 넣어 4개 모두 직접 지정. 같은 단어는 반복하지 않는다
+// - 102의 '랩그로운 다이아몬드 천연석'은 옵션을 포괄하는 표현이라 네이버 상품명 규칙에 걸리면 '…14K 골드 참'으로 되돌린다
 const TITLE_OVERRIDES = {
-  102: '소필로 킵세이크 스톤 펜던트 14K 골드 랩다이아 천연석 펜던트',
+  102: '소필로 킵세이크 스톤 펜던트 14K 골드 랩그로운 다이아몬드 천연석 참',
+  103: '소필로 킵세이크 레터 펜던트 14K 골드 알파벳 이니셜 참',
+  104: '소필로 킵세이크 브레이슬릿 14K 골드 체인 알파벳 이니셜 팔찌',
+  105: '소필로 킵세이크 네크리스 14K 골드 체인 알파벳 이니셜 목걸이',
+}
+
+// 검색 태그를 직접 정하는 상품 (최대 10개, '|'로 이은 길이 100자 이내). 없으면 페이지 keywords로 자동 생성
+const TAG_OVERRIDES = {
+  102: ['랩그로운다이아몬드', '랩다이아펜던트', '천연석펜던트', '사파이어펜던트', '14K펜던트', '목걸이펜던트', '팔찌참', '킵세이크', '소필로', 'SOPHILO'],
+  103: ['이니셜펜던트', '알파벳펜던트', '레터펜던트', '이니셜참', '14K펜던트', '목걸이펜던트', '팔찌참', '킵세이크', '소필로', 'SOPHILO'],
+  104: ['이니셜팔찌', '알파벳팔찌', '레터팔찌', '14K팔찌', '골드팔찌', '체인팔찌', '커스텀팔찌', '킵세이크', '소필로', 'SOPHILO'],
+  105: ['이니셜목걸이', '알파벳목걸이', '레터목걸이', '14K목걸이', '골드목걸이', '체인목걸이', '커스텀목걸이', '킵세이크', '소필로', 'SOPHILO'],
 }
 
 const REQUIRED = ['id', 'title', 'price_pc', 'link', 'image_link', 'category_name1', 'shipping']
@@ -144,7 +156,7 @@ function toRow(idx, html) {
 
   const keywords = clean(/<meta name='keywords' content='([^']*)'/.exec(html)?.[1])
   const tags = []
-  for (const t of new Set(keywords.split(',').map((s) => s.trim()).filter(Boolean))) {
+  for (const t of new Set(TAG_OVERRIDES[idx] ?? keywords.split(',').map((s) => s.trim()).filter(Boolean))) {
     if (tags.length >= 10 || [...tags, t].join('|').length > 100) break
     tags.push(t)
   }
