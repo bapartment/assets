@@ -84,9 +84,10 @@ const shiftDay = (d, delta) => new Date(Date.parse(`${d}T00:00:00Z`) + delta * 8
 // 개월 칸 → 날짜 구간별 개월 목록. 이니시스가 달 중간에 조건을 바꾸면 한 칸에 구간을 나눠 적는다.
 //   "2~3개월"                                → [{ from: 2, to: 3, start: 기간 시작, end: 기간 끝 }]
 //   "2~5개월(12/1~12/6) 2~4개월(12/7~12/31)" → 구간 2개
+//   "2~5개월 (12/1~6) 2~4개월 (12/7~31)"     → 위와 같음 (끝 날짜에 월이 없으면 시작 월로 읽는다)
 // 구간이 달 기간을 빈틈·겹침 없이 덮지 않으면 실패시킨다.
 function parseMonthSegments(text, label, period) {
-  const re = /(\d+)(?:\s*~\s*(\d+))?\s*개월(?:\s*\(\s*(\d{1,2})\/(\d{1,2})\s*~\s*(\d{1,2})\/(\d{1,2})\s*\))?/g
+  const re = /(\d+)(?:\s*~\s*(\d+))?\s*개월(?:\s*\(\s*(\d{1,2})\/(\d{1,2})\s*~\s*(?:(\d{1,2})\/)?(\d{1,2})\s*\))?/g
   const parts = [...text.matchAll(re)]
   if (!parts.length || text.replace(re, '').trim()) fail(`${label}: 개월 형식이 예상과 다름 "${text}"`)
 
@@ -100,7 +101,7 @@ function parseMonthSegments(text, label, period) {
       if (parts.length > 1) fail(`${label}: 개월이 여러 개인데 적용 날짜가 없음 "${text}"`)
       return { from, to, start: period.start, end: period.end }
     }
-    return { from, to, start: day(m[3], m[4]), end: day(m[5], m[6]) }
+    return { from, to, start: day(m[3], m[4]), end: day(m[5] ?? m[3], m[6]) }
   })
 
   segs.sort((a, b) => a.start.localeCompare(b.start))
